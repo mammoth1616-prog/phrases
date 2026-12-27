@@ -223,16 +223,16 @@ function show(){const z=quiz;if(z.i>=z.L.length)return done();const c=z.L[z.i],p
 function done(){const z=quiz;z.end=1;$('play').innerHTML=`<h2>${z.t==='card'?'這輪結束':'測驗結果'}</h2><p class="score">${z.ok} / ${z.L.length}</p><p>${z.t==='card'?'記住的已標成「已熟記」。':z.miss.length?'答錯的都在錯題複習裡。':'全部答對。'}</p>${z.miss.map(p=>`<div class="it"><p style="margin:10px 0"><span class="ph" lang="en">${E(p.phrase)}</span><span class="mn">${E(p.meaning)}</span></p></div>`).join('')}<div class="act"><button class="btn" data-x="quit">回練習</button><button class="btn pri" data-x="again">再來一輪</button></div>`}
 /* 檢查更新 */
 let wait=null;
-function apply(){if(!wait)return;use(prep(wait.items),wait.v);wait=null;if(!G.includes(cat))cat='全部';if(scope!=='未熟記'&&!G.includes(scope))scope='全部';open=null;view==='list'?list():menu();info()}
+function apply(){if(!wait)return;const op=open&&ID[open]&&ID[open].phrase;use(prep(wait.items),wait.v);wait=null;if(!G.includes(cat))cat='全部';if(scope!=='未熟記'&&!G.includes(scope))scope='全部';const o=op&&P.find(p=>p.phrase===op);open=o?o.id:null;view==='list'?list():menu();info()}
 function info(t){$('ver').textContent=t||(ver?'內容更新於 '+ver:'內建內容')}
 async function check(btn){if(!SYNC)return;if(btn)info('檢查中…');
  try{const c=new AbortController,k=setTimeout(()=>c.abort(),20000);const r=await fetch(SYNC+(SYNC.includes('?')?'&':'?')+'t='+Date.now(),{signal:c.signal});const d=await r.json();clearTimeout(k);
   if(!d||!d.v||!prep(d.items).length)throw 0;
   if(d.v===ver){info();if(btn)toast('已經是最新內容');return}
   const s=JSON.stringify({v:d.v,items:d.items});try{if(window.nativeData)window.nativeData(s);else localStorage.setItem(DKEY,s)}catch(e){}
-  wait=d;if(!quiz||quiz.end){const n=d.items.length;apply();toast('內容已更新，共 '+n+' 個片語')}
+  wait=d;if(!quiz){const n=d.items.length;apply();toast('內容已更新，共 '+n+' 個片語')}
  }catch(e){info();if(btn)toast(navigator.onLine===false?'沒有網路，先用上次的內容':'暫時連不上，先用上次的內容')}}
-function go(v){view=v;$('list').hidden=v!=='list';$('play').hidden=v!=='play';$('find').hidden=v!=='list';$('tList').setAttribute('aria-selected',v==='list');$('tPlay').setAttribute('aria-selected',v==='play');v==='list'?list():menu();scrollTo(0,0);size()}
+function go(v){view=v;quiz=null;$('list').hidden=v!=='list';$('play').hidden=v!=='play';$('find').hidden=v!=='list';$('tList').setAttribute('aria-selected',v==='list');$('tPlay').setAttribute('aria-selected',v==='play');if(wait)apply();else v==='list'?list():menu();scrollTo(0,0);size()}
 function size(){const h=document.querySelector('header').offsetHeight,w=innerWidth>=900,r=document.documentElement.style;r.setProperty('--hd',h+'px');r.setProperty('--top',(w?h:h+(view==='list'?46:0))+8+'px')}
 /* 事件 */
 $('tList').onclick=()=>go('list');$('tPlay').onclick=()=>go('play');
